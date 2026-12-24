@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import { socialMetadata } from "@/lib/social-metadata";
-import ServiceDetail from "@/components/ServiceDetail";
-import { services } from "@/lib/services";
+import { MarketingPage, metadataFor } from "@/lib/marketing";
 
-export const metadata: Metadata = socialMetadata(services["joint-use"].name, services["joint-use"].description, "/services/joint-use", "joint-use");
-
-export default function Page() {
-  return <ServiceDetail slug="joint-use" />;
-}
+const route = "/services/joint-use";
+export const metadata = metadataFor(route);
+export default function Page() { return <MarketingPage route={route} />; }

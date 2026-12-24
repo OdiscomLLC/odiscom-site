@@ -32,8 +32,26 @@ function escapeHtml(input: string) {
     .replaceAll("'", "&#039;");
 }
 
+const bursts = new Map<string, { end: number; count: number }>();
+function withinLimit(req: Request) {
+  const ip = (req.headers.get("x-vercel-forwarded-for") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+  const now = Date.now();
+  const entry = bursts.get(ip);
+  if (!entry || entry.end <= now) {
+    if (bursts.size >= 5000) bursts.delete(bursts.keys().next().value ?? "");
+    bursts.set(ip, {end:now+600000, count:1});
+    return true;
+  }
+  return ++entry.count <= 8;
+}
+
 export async function POST(req: Request) {
   try {
+    if (req.headers.get("origin") !== "https://www.odiscom.com" || !req.headers.get("content-type")?.startsWith("application/json")) {
+      return NextResponse.json({error:"Submit through the Odiscom site."},{status:403});
+    }
+    if (!withinLimit(req)) return NextResponse.json({error:"Please try again later."},{status:429,headers:{"Retry-After":"600"}});
+    if (Number(req.headers.get("content-length")) > 24000) return NextResponse.json({error:"Request too large."},{status:413});
     const resendApiKey = process.env.RESEND_API_KEY;
 
     if (!resendApiKey) {
@@ -75,7 +93,7 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!isValidEmail(email)) {
+    if (!isValidEmail(email) || /[,;<>]/.test(email) || /[\r\n]/.test(name)) {
       return NextResponse.json(
         { error: "Please enter a valid email address." },
         { status: 400 }
@@ -87,7 +105,7 @@ export async function POST(req: Request) {
 
     const contactMap: Record<string, string> = {
       Bret: process.env.CONTACT_TO_BRET || "bret.bachert@odiscom.com",
-      Jeff: process.env.CONTACT_TO_JEFF || fallbackTo,
+      Jeff: process.env.CONTACT_TO_JEFF || "jeff@odiscom.com",
       Jacob: process.env.CONTACT_TO_JACOB || fallbackTo,
       Carolyn: process.env.CONTACT_TO_CAROLYN || fallbackTo,
       "General Team": fallbackTo,

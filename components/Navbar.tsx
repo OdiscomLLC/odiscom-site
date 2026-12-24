@@ -6,8 +6,8 @@ import { useState } from "react";
 import { serviceLinks } from "@/lib/service-navigation";
 
 const navItems = [
-  { label: "Projects", href: "/case-studies" },
-  { label: "Clients", href: "/clients" },
+  { label: "Examples", href: "/case-studies" },
+  { label: "Events", href: "/events" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

@@ -1,12 +1,12 @@
 import { ImageResponse } from "next/og";
-import { services } from "@/lib/services";
+import pages from "@/lib/site-pages.json";
 
 const cards: Record<string, { title: string; label: string; detail: string }> = {
   company: { title: "Site acquisition.\nEngineering.\nConstruction.", label: "THE ODISCOM TEAM", detail: "Fiber / OSP · Wireless & DAS · Network facilities" },
-  projects: { title: "The work behind\nour capabilities.", label: "SELECTED PROJECT EXPERIENCE", detail: "TDS · Zayo · AmeriCloud · Horrocks · Stratis · SQUAN · D4" },
-  das: { title: "Engineering\nfor indoor\ncoverage.", label: "AMERICLOUD DAS PROJECTS", detail: "Municipal · Government · Commercial facilities" },
+  projects: { title: "Engineering for\nfield conditions.", label: "ENGINEERING EXAMPLES", detail: "Site acquisition · Structural review · Fiber facilities" },
+  das: { title: "Engineering\nfor indoor\ncoverage.", label: "INDOOR WIRELESS", detail: "Equipment rooms · Cable routes · Power coordination" },
   about: { title: "Engineering experience.\nA broader\ndelivery team.", label: "ABOUT ODISCOM", detail: "Established 2015 · League City, Texas" },
-  ...Object.fromEntries(Object.entries(services).map(([slug, service]) => [slug, { title: service.name, label: "ODISCOM SERVICES", detail: service.headline }])),
+  ...Object.fromEntries(Object.entries(pages).filter(([url]) => url.startsWith("/services/")).map(([url, service]) => [url.slice(10), { title: service.title, label: "ODISCOM SERVICES", detail: "Odiscom LLC · Site acquisition and engineering" }])),
 };
 
 export const dynamic = "force-static";
